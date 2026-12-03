@@ -1,0 +1,52 @@
+<div class="flex flex-col min-h-screen">
+  <app-header-component />
+  <div class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h2>PostgreSQL Inventory (via GraphQL)</h2>
+    <form (ngSubmit)="onAddItem()" style="margin-bottom: 20px; display: flex; gap: 8px">
+      <input
+        type="text"
+        name="name"
+        [(ngModel)]="newName"
+        placeholder="Item Name"
+        required
+        class="invalid:border-pink-500"
+      />
+      <input type="number" name="quantity" [(ngModel)]="newQuantity" min="0" required />
+      <button type="submit" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'Adding...' : 'Add Item' }}
+      </button>
+    </form>
+    @if (error()) {
+      <p style="color: red">Error loading products: {{ error() }}</p>
+    } @else if (products$ | async; as products) {
+      <ul>
+        @for (item of products; track item.id) {
+          <li>
+            <strong>{{ item.name }}</strong> — Quantity: {{ item.quantity }}
+          </li>
+        } @empty {
+          <li>No products found in inventory.</li>
+        }
+      </ul>
+    } @else {
+      <p>Loading Products....</p>
+    }
+  </div>
+
+  <div class="flex justify-center items-center py-4 bg-gray-100">
+    <mat-button-toggle-group>
+      <mat-button-toggle routerLink="/pagination" matButton="filled" matTooltip="Pagination"
+        >Ag-GridPagination</mat-button-toggle
+      ><br />
+      <mat-button-toggle routerLink="/mat-pagination" matButton="filled" matTooltip="Mat Pagination"
+        >Mat-Pagination</mat-button-toggle
+      >
+    </mat-button-toggle-group>
+  </div>
+
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <router-outlet />
+  </main>
+
+  <app-footer-component />
+</div>
